@@ -62,6 +62,36 @@ if (!client.IsConnected)
 }
 ```
 
+# Building a method
+
+`Substrate.NetApi` has got a `Method` type which describes the actions you want to do in a submitted extrinsic.
+
+Luckily, Substrate.NET.Toolchain has generated helper classes that help us get the Method, that will be called.
+
+To get the Method, you will use `<name-of-the-pallet>Calls.<name-of-the-call>(<params>)`. Here is an example for `System.remark("Hello Remark")`:
+
+```C#
+// Creating the parameter message
+BaseVec<U8> message = new BaseVec<U8>();
+message.Create(Encoding.UTF8.GetBytes("Hello Remark"));
+
+// Getting the actual Method
+Method vote = SystemCalls.Remark(message);
+```
+
+# Submit Extrinsics
+
+You might very well want to interact with the chain. To do that, you will need to sign and submit extrinsics (~transactions).
+
+To create the extrinsic, you will need to understand the whole structure of an extrinsic and how to 
+
+Here is an example of a `Balances.transfer` extrinsic:
+
+```C#
+
+```
+
+
 # Get Chain Metadata
 
 ```C#
