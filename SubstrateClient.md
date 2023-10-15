@@ -80,7 +80,7 @@ Substrate uses Rust. Rust is a strictly typed language. To be sure that you will
 
 ### Composite types
 
-I will mention a few of the compound types that are very useful in Substrate
+I will mention a few of the compound types that are often present in Substrate
 
 - `Vec<U8>` - used as string in Substrate. It is equal to UTF-8 encoded/decoded string.
 - `AccountId32` - used for representing an account address
