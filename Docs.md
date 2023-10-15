@@ -205,6 +205,32 @@ CancellationToken token = CancellationToken.None; // You might want to use a Can
 await client.Author.SubmitExtrinsicAsync(transfer, account, charge, lifeTime, token);
 ```
 
+### SubmitAndWatch
+
+This will be documented later.
+
+# Query chain State
+
+To get the chain state, like what is a balance of an account.
+
+Fortunately, Substrate.NET.Toolchain has generated helper classes that live in the client. To use them, just type `client.<pallet-name>Storage.<storage-name>(<params>)`. Just like this:
+
+```C#
+var accountId = new AccountId32();
+accountId.Create(Utils.GetPublicKeyFrom("5EU6EyEq6RhqYed1gCYyQRVttdy6FC9yAtUUGzPe3gfpFX8y"));
+
+// Query the state
+var accountBalance = await client.SystemStorage.Account(accountId, token);
+
+// Polkadot has got 10 decimals
+// Do not forget to check if the accountBalance is not null
+double assetBalance = accountBalance != null ? (double)accountBalance.Data.Free.Value / Math.Pow(10, 10) : 0;
+
+// You might want to show the balance
+Console.WriteLine(String.Format("Account balance: {0:0.00} DOT", assetBalance));
+```
+
+Instead of using `"5EU6..pFX8y"`, you can use `account.Value` to get an address of your account.
 
 # Get Chain Metadata
 
