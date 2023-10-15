@@ -181,7 +181,7 @@ To submit an extrinsic, you will need to understand how to:
 Here is an example of a `Balances.transferKeepAlive` extrinsic:
 
 ```C#
-// Please refer to the __
+// Please refer to the https://github.com/SubstrateGaming/Substrate.NET.API/wiki/Docs#account
 Account account = <way_to_get_your_account>;
 
 var accountId = new AccountId32();
