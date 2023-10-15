@@ -54,6 +54,14 @@ var client = new SubstrateClientExt(
 await client.ConnectAsync();
 ```
 
+You can also ensure that the client is connected like this:
+```C#
+if (!client.IsConnected)
+{
+    // Ensure that the client connects
+}
+```
+
 # Get Chain Metadata
 
 ```C#
