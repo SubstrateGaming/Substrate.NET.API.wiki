@@ -112,7 +112,7 @@ accountId.Create(Utils.GetPublicKeyFrom("5EU6EyEq6RhqYed1gCYyQRVttdy6FC9yAtUUGzP
 
 Luckily, Substrate.NET.Toolchain has generated helper classes that help us get the Method, that will be called.
 
-To get the Method, you will use `<name-of-the-pallet>Calls.<name-of-the-call>(<params>)`. Here is an example for `System.remark("Hello Remark")`:
+To get the Method, you will use `<name-of-the-pallet>Calls.<name-of-the-call>(<params>)`. Here is an example for `System.remark("Hello Remark")`, which takes as a parameter `BaseVec<U8>`:
 
 ```C#
 // Creating the parameter message
