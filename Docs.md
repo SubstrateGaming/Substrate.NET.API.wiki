@@ -152,6 +152,13 @@ AccountId32 accountId = new AccountId32();
 accountId.Create(Utils.GetPublicKeyFrom("5EU6EyEq6RhqYed1gCYyQRVttdy6FC9yAtUUGzPe3gfpFX8y"));
 ```
 
+### SCALE Encode() and Decode()
+
+All Substrate types support `.Encode()` and `.Decode(byte[] byteArray, ref int p)` methods.
+
+1) `Encode()` encodes the Substrate type and returns a SCALE encoded `byte[]`
+2) `Decode(byte[] byteArray, ref int p)` decodes a SCALE encoded `byte[]` into the desired Substrate type. The `p` variable is used for tracking the current index of the byte array. It may be handy when decoding **Composite types**.
+
 # Building a method
 
 `Substrate.NetApi` has got a `Method` type which describes the actions you want to do in a submitted extrinsic.
