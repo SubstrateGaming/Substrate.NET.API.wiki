@@ -219,7 +219,7 @@ Fortunately, Substrate.NET.Toolchain has generated helper classes that live in t
 var accountId = new AccountId32();
 accountId.Create(Utils.GetPublicKeyFrom("5EU6EyEq6RhqYed1gCYyQRVttdy6FC9yAtUUGzPe3gfpFX8y"));
 
-// Query the state
+// Query chain state
 var accountBalance = await client.SystemStorage.Account(accountId, token);
 
 // Polkadot has got 10 decimals
@@ -232,7 +232,91 @@ Console.WriteLine(String.Format("Account balance: {0:0.00} DOT", assetBalance));
 
 Instead of using `"5EU6..pFX8y"`, you can use `account.Value` to get an address of your account.
 
-accountBalance variable is of type `AccountInfo`, which is a **rust struct** translated to **c# class** by Substrate.NET.Toolchain.
+`accountBalance` variable is of type `AccountInfo`, which is a **rust struct** translated to **c# class** by Substrate.NET.Toolchain.
+
+Also, bear in mind that if nothing is saved at that Storage position, `await client.SystemStorage.Account(accountId, token)` will return `null`.
+
+# Query StorageMaps
+
+Querying data over a StorageMap is a little bit more difficult.
+
+The will need to:
+1) Get the Storage prefix
+2) Get List of all of the keys starting with the Storage prefix
+3) Query the List of keys to get the Storage changes.
+4) Decode Storage changes to the desired type.
+
+The following code shows how to query balances of all Accounts:
+
+```C#
+List<AccountInfo> accounts = await GetSystemAccountsAsync(client, CancellationToken.None);
+
+foreach(var a in accounts)
+{
+    // Polkadot has got 10 decimals
+    double aBalance = (double)a.Data.Free.Value / Math.Pow(10, 10);
+
+    // You might want to show the balance
+    Console.WriteLine(String.Format("Account balance: {0:0.00} DOT", aBalance));
+}
+
+/// <summary>
+/// Helper method that queries all System.Account values
+/// </summary>
+/// <param name="client">Your SubstrateClient</param>
+/// <param name="token">CancellationToken</param>
+/// <returns>List<AccountInfo></returns>
+static async Task<List<AccountInfo>> GetSystemAccountsAsync(SubstrateClientExt client, CancellationToken token)
+{
+    // Get the Storage prefix
+    byte[] prefix = RequestGenerator.GetStorageKeyBytesHash("System", "Account");
+
+    // First startKey is unknown
+    byte[] startKey = null;
+
+    List<string[]> storageChanges = new List<string[]>();
+
+    while (true)
+    {
+        // Get List of all of the keys starting with the Storage prefix
+        var keysPaged = await client.State.GetKeysPagedAtAsync(prefix, 1000, startKey, string.Empty, token);
+
+        if (keysPaged == null || !keysPaged.Any())
+        {
+            break;
+        }
+        else
+        {
+            // temp variable
+            var tt = await client.State.GetQueryStorageAtAsync(keysPaged.Select(p => Utils.HexToByteArray(p.ToString())).ToList(), string.Empty, token);
+
+            storageChanges.AddRange(new List<string[]>(tt.ElementAt(0).Changes));
+
+            // update the startKey to query next keys
+            startKey = Utils.HexToByteArray(tt.ElementAt(0).Changes.Last()[0]);
+        }
+    }
+
+    // Result list
+    var accountInfoList = new List<AccountInfo>();
+
+    if (storageChanges != null)
+    {
+        foreach (var storageChangeSet in storageChanges)
+        {
+            // Decoding Storage changes to the desired type.
+            AccountInfo accountInfo = new AccountInfo();
+            accountInfo.Create(storageChangeSet[1]);
+
+            accountInfoList.Add(accountInfo);
+        }
+    }
+
+    return accountInfoList;
+}
+```
+
+Also keep in mind that you might query thousands of storage keys - this might take a while or may not complete at all.
 
 # Get Chain Metadata
 
