@@ -161,6 +161,11 @@ All Substrate types support `.Encode()` and `.Decode(byte[] byteArray, ref int p
 1) `Encode()` encodes the Substrate type and returns a SCALE encoded `byte[]`
 2) `Decode(byte[] byteArray, ref int p)` decodes a SCALE encoded `byte[]` into the desired Substrate type. The `p` variable is used for tracking the current index of the byte array. It may be handy when decoding **Composite types**.
 
+# Utils
+
+`Utils` are useful when working with `byte[]`. 
+...
+
 # Building a method
 
 `Substrate.NetApi` has got a `Method` type which describes the actions you want to do in a submitted extrinsic.
@@ -247,7 +252,7 @@ Also, bear in mind that if nothing is saved at that Storage position, `await cli
 
 # Query StorageMaps
 
-Querying data over a StorageMap is a little bit more difficult.
+Querying data over a StorageMap is a little bit more difficult. To get a full understanding how StorageMaps work in Substrate, I recommend reading this blog post by Shawn: https://www.shawntabrizi.com/substrate/transparent-keys-in-substrate/.
 
 The will need to:
 1) Get the Storage prefix
