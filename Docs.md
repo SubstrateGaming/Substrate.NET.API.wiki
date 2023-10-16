@@ -232,6 +232,8 @@ Console.WriteLine(String.Format("Account balance: {0:0.00} DOT", assetBalance));
 
 Instead of using `"5EU6..pFX8y"`, you can use `account.Value` to get an address of your account.
 
+accountBalance variable is of type `AccountInfo`, which is a **rust struct** translated to **c# class** by Substrate.NET.Toolchain.
+
 # Get Chain Metadata
 
 ```C#
