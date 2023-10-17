@@ -337,6 +337,96 @@ static async Task<List<AccountInfo>> GetSystemAccountsAsync(SubstrateClientExt c
 
 Also keep in mind that you might query thousands of storage keys - this might take a while or may not complete at all.
 
+# Query DoubleStorageMaps and StorageNMaps
+
+Querying over a DoubleStorageMap is very similar to the StorageMap. The only difference is that you do not have to query all of the keys, but you can just query data under a certain key.
+
+The will need to:
+1) Get the Storage prefix
+2) Get List of all of the keys starting with the Storage prefix
+3) Query the List of keys to get the Storage changes.
+4) Decode Storage changes to the desired type.
+
+The following code shows how to query all conviction votings for a given address:
+
+```C#
+List<EnumVoting> votings = await GetConvictionVotingsForAccountAsync(client, accountId, CancellationToken.None);
+
+// I want to print the polkadot encoded address
+string ss58PolkadotAddress = Utils.GetAddressFrom(accountId.Encode(), 0);
+
+foreach(var v in votings)
+{
+    if (v.Value == Voting.Casting)
+    {
+        foreach (var vote in ((Casting)v.Value2).Votes.Value.Value)
+        {
+            uint referendumId = ((U32)vote.Value[0]).Value;
+
+            Console.WriteLine("Account " + ss58PolkadotAddress + " casted a vote for " + referendumId);
+        }
+    }
+}
+
+/// <summary>
+/// Helper method that queries all votings for a given AccountId
+/// </summary>
+/// <param name="client">Your SubstrateClient</param>
+/// <param name="accountId">The respective AccountId for which you want to query conviction votings</param>
+/// <param name="token">CancellationToken</param>
+/// <returns>List<EnumVoting></returns>
+static async Task<List<EnumVoting>> GetConvictionVotingsForAccountAsync(SubstrateClientExt client, AccountId32 accountId, CancellationToken token)
+{
+    // Get the Storage prefix
+    var keyBytes = RequestGenerator.GetStorageKeyBytesHash("ConvictionVoting", "VotingFor");
+
+    byte[] prefix = keyBytes.Concat(HashExtension.Hash(Hasher.Twox64Concat, accountId.Encode())).ToArray();
+
+    // First startKey is unknown
+    byte[] startKey = null;
+
+    List<string[]> storageChanges = new List<string[]>();
+
+    while (true)
+    {
+        // Get List of all of the keys starting with the Storage prefix
+        var keysPaged = await client.State.GetKeysPagedAtAsync(prefix, 1000, startKey, string.Empty, token);
+
+        if (keysPaged == null || !keysPaged.Any())
+        {
+            break;
+        }
+        else
+        {
+            // temp variable
+            var tt = await client.State.GetQueryStorageAtAsync(keysPaged.Select(p => Utils.HexToByteArray(p.ToString())).ToList(), string.Empty, token);
+
+            storageChanges.AddRange(new List<string[]>(tt.ElementAt(0).Changes));
+
+            // update the startKey to query next keys
+            startKey = Utils.HexToByteArray(tt.ElementAt(0).Changes.Last()[0]);
+        }
+    }
+
+    // Result list
+    var votings = new List<EnumVoting>();
+
+    if (storageChanges != null)
+    {
+        foreach (var storageChangeSet in storageChanges)
+        {
+            // Decoding Storage changes to the desired type.
+            EnumVoting voting = new EnumVoting();
+            voting.Create(storageChangeSet[1]);
+
+            votings.Add(voting);
+        }
+    }
+
+    return votings;
+}
+```
+
 # Get Chain Metadata
 
 ```C#
