@@ -163,8 +163,13 @@ All Substrate types support `.Encode()` and `.Decode(byte[] byteArray, ref int p
 
 # Utils
 
-`Utils` are useful when working with `byte[]`. 
-...
+`Utils` class is useful when working with `byte[]`. It is not only useful for translating strings to `byte[]` and back, but it can also help you when working with addresses. Here are a few methods that you should be on a lookout.
+
+1) `Bytes2HexString(byte[] bytes, HexStringFormat format = HexStringFormat.Prefixed)` - Converts `byte[]` to hexadecimal `string`. Useful when wanting to display the hex values.
+2) `HexToByteArray(string hex, bool evenLeftZeroPad = false)` - Converts hexadecimal string to byte array.
+3) `SizePrefixedByteArray(List<byte> list)` - Converts `List<byte>` to `byte[]` with a CompactInteger encoded value at the start, indicating the length of the list.
+4) `GetPublicKeyFrom(string address, out short network)` - returns the hex value of **SS58 encoded address**, which is handy when creating `AccountId` object. This method also gives **SS58 prefix** (`network` variable), which might indicate the chain the user might be using.
+5) `GetAddressFrom(byte[] bytes, short ss58Prefix = 42)` - Encodes a hex public key into an **SS58 encoded** one.
 
 # Building a method
 
