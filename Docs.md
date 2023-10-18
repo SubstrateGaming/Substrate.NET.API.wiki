@@ -188,10 +188,6 @@ message.Create(Encoding.UTF8.GetBytes("Hello Remark"));
 Method vote = SystemCalls.Remark(message);
 ```
 
-Your content is well laid out for an SDK documentation in markdown format. I've made some minor tweaks to further enhance clarity and flow:
-
----
-
 # Submit Extrinsics
 
 Interacting with the chain requires the signing and submission of extrinsics (akin to transactions).
