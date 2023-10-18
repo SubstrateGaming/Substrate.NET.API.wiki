@@ -226,11 +226,11 @@ await client.Author.SubmitExtrinsicAsync(transfer, account, charge, lifeTime, to
 
 ### SubmitAndWatch
 
-This will be documented later.
+Submit and watch returns a subscription ID, which allows following the block inclusion of the transaction (extrinsic), with a callback, that gives the block inclusion information. The formations are given by the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs), the good case call back flow is the following. None -> Ready -> None + InBlock(Hash) -> None + Finalized(Hash), this only gives access if the extrinsic was executed and therefore included in a block, it doesn't give you the information if the execution of it was successful or failed.
 
 # Query chain State
 
-To get the chain state, like what is a balance of an account.
+To get the chain state, like what is the balance of an account.
 
 Fortunately, Substrate.NET.Toolchain has generated helper classes that live in the client. To use them, just type `client.<pallet-name>Storage.<storage-name>(<params>)`. Just like this:
 
