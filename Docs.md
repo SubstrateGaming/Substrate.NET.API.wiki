@@ -188,19 +188,22 @@ message.Create(Encoding.UTF8.GetBytes("Hello Remark"));
 Method vote = SystemCalls.Remark(message);
 ```
 
+Your content is well laid out for an SDK documentation in markdown format. I've made some minor tweaks to further enhance clarity and flow:
+
+---
+
 # Submit Extrinsics
 
-You might very well want to interact with the chain. To do that, you will need to sign and submit extrinsics (~transactions).
+Interacting with the chain requires the signing and submission of extrinsics (akin to transactions).
 
-To submit an extrinsic, you will need to understand how to:
+To effectively submit an extrinsic, you must be familiar with:
+1. Acquiring an `Account`
+2. Constructing a `Method`
 
-1) get `Account`
-2) build `Method`
-
-Here is an example of a `Balances.transferKeepAlive` extrinsic:
+Below is an example of the `Balances.transferKeepAlive` extrinsic:
 
 ```C#
-// Please refer to the https://github.com/SubstrateGaming/Substrate.NET.API/wiki/Docs#account
+// For details on acquiring an account, see: https://github.com/SubstrateGaming/Substrate.NET.API/wiki/Docs#account
 Account account = <way_to_get_your_account>;
 
 var accountId = new AccountId32();
@@ -209,40 +212,32 @@ accountId.Create(Utils.GetPublicKeyFrom("5EU6EyEq6RhqYed1gCYyQRVttdy6FC9yAtUUGzP
 var multiAddress = new EnumMultiAddress();
 multiAddress.Create(0, accountId);
 
-var amount = new BaseCom<U128>(10000000000); // equivalent to 1 DOT (10^10 planks)
+var amount = new BaseCom<U128>(10000000000); // This is equivalent to 1 DOT (10^10 planks)
 
-// building the transferKeepAlive Method
+// Building the transferKeepAlive Method
 Method transfer = BalancesCalls.TransferKeepAlive(multiAddress, amount);
 
-// Charge determines how much tip do you want to pay (and in which currency)
+// The charge determines the tip you wish to pay (and its currency)
 ChargeType charge = true ? ChargeTransactionPayment.Default() : ChargeAssetTxPayment.Default();
 
-uint lifeTime = 64; // explanation: https://polkadot.js.org/docs/api/FAQ/#how-long-do-transactions-live
+uint lifeTime = 64; // For details, refer to: https://polkadot.js.org/docs/api/FAQ/#how-long-do-transactions-live
 
-CancellationToken token = CancellationToken.None; // You might want to use a CancellationToken
+CancellationToken token = CancellationToken.None; // Consider using a CancellationToken if needed
 
 await client.Author.SubmitExtrinsicAsync(transfer, account, charge, lifeTime, token);
 ```
 
-### SubmitAndWatch
+## SubmitAndWatch
 
-Submit and watch returns a subscription ID, which allows following the block inclusion of the transaction (extrinsic), with a callback, that gives the block inclusion information. The formations are given by the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs), the good case call backflow is the following. None -> Ready -> None + InBlock(Hash) -> None + Finalized(Hash), this only gives access if the extrinsic was executed and therefore included in a block, it doesn't give you the information if the execution of it was successful or failed.
+`SubmitAndWatch` is a specialized function within the Substrate RPC calls. It lets users submit an extrinsic and then track its inclusion within the blockchain. Upon invoking this function, a subscription ID is returned. This ID is crucial for monitoring the block inclusion trajectory of the extrinsic, facilitated through callbacks.
 
-Your description provides an overview of the `SubmitAndWatch` function as part of the Substrate RPC calls. I've made some edits to clarify and polish the description:
-
----
-
-### SubmitAndWatch
-
-`SubmitAndWatch` is a function in the Substrate RPC calls that enables users to submit an extrinsic and subsequently monitor its inclusion in the blockchain. On submission, this function returns a subscription ID. This ID facilitates tracking the block inclusion process of the transaction (extrinsic) through callbacks.
-
-These callbacks relay information about the block inclusion status via the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs) structure. A typical, successful callback flow follows this sequence:
+Callbacks provide information on the block inclusion status, which is structured using the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs) model. The sequence for a successful callback is as follows:
 - `None`
 - `Ready`
 - `None` + `InBlock(Hash)`
 - `None` + `Finalized(Hash)`
 
-It's essential to note that `SubmitAndWatch` only provides insight into whether the extrinsic has been executed and included in a block. It doesn't indicate the success or failure of the extrinsic's execution.
+A critical point to remember is that `SubmitAndWatch` only informs if the extrinsic was processed and added to a block. It doesn't convey the result of the extrinsic's execution (i.e., success or failure).
 
 # Query chain State
 
