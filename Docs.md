@@ -226,7 +226,23 @@ await client.Author.SubmitExtrinsicAsync(transfer, account, charge, lifeTime, to
 
 ### SubmitAndWatch
 
-Submit and watch returns a subscription ID, which allows following the block inclusion of the transaction (extrinsic), with a callback, that gives the block inclusion information. The formations are given by the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs), the good case call back flow is the following. None -> Ready -> None + InBlock(Hash) -> None + Finalized(Hash), this only gives access if the extrinsic was executed and therefore included in a block, it doesn't give you the information if the execution of it was successful or failed.
+Submit and watch returns a subscription ID, which allows following the block inclusion of the transaction (extrinsic), with a callback, that gives the block inclusion information. The formations are given by the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs), the good case call backflow is the following. None -> Ready -> None + InBlock(Hash) -> None + Finalized(Hash), this only gives access if the extrinsic was executed and therefore included in a block, it doesn't give you the information if the execution of it was successful or failed.
+
+Your description provides an overview of the `SubmitAndWatch` function as part of the Substrate RPC calls. I've made some edits to clarify and polish the description:
+
+---
+
+### SubmitAndWatch
+
+`SubmitAndWatch` is a function in the Substrate RPC calls that enables users to submit an extrinsic and subsequently monitor its inclusion in the blockchain. On submission, this function returns a subscription ID. This ID facilitates tracking the block inclusion process of the transaction (extrinsic) through callbacks.
+
+These callbacks relay information about the block inclusion status via the [ExtrinsicStatus](https://github.com/SubstrateGaming/Substrate.NET.API/blob/master/Substrate.NetApi/Model/Rpc/ExtrinsicStatus.cs) structure. A typical, successful callback flow follows this sequence:
+- `None`
+- `Ready`
+- `None` + `InBlock(Hash)`
+- `None` + `Finalized(Hash)`
+
+It's essential to note that `SubmitAndWatch` only provides insight into whether the extrinsic has been executed and included in a block. It doesn't indicate the success or failure of the extrinsic's execution.
 
 # Query chain State
 
