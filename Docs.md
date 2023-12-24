@@ -104,7 +104,7 @@ Account account = Account.Build(
 
 ### Import JSON file
 
-Docs currently unavailable
+- https://github.com/SubstrateGaming/Substrate.NET.Wallet/blob/master/README.md
 
 ### Connecting via Plutonication
 
